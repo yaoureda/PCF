@@ -24,22 +24,22 @@ object Pcf:
       compile(verbose, in)
 
   def analyze(verbose: Boolean, in: InputStream): (Exp, Type) =
-    val term = AbstractParser.analyze(verbose, in)
-    (term, Typer.eval(term, Map()))
+    val exp = AbstractParser.analyze(verbose, in)
+    (exp, Typer.eval(exp, Map()))
 
   def interpret(verbose: Boolean, in: InputStream): String =
-    val (term, a) = analyze(verbose, in)
-    val value = Evaluator.eval(term, Map())
+    val (exp, a) = analyze(verbose, in)
+    val value = Evaluator.eval(exp, Map())
     s"$value:$a"
 
   def compile(verbose: Boolean, in: InputStream): Unit =
-    val (term, _) = analyze(verbose, in)
-    val code = Generator.gen(term)
+    val (exp, _) = analyze(verbose, in)
+    val code = Generator.gen(exp)
     if verbose then println(s"Code: $code")
-    if !check(verbose, term, code) then throw Exception("Implementation Error")
+    if !check(verbose, exp, code) then throw Exception("Implementation Error")
 
-    def check(verbose: Boolean, term: Exp, code: Code): Boolean =
-      val value = Evaluator.eval(term, Map())
+    def check(verbose: Boolean, exp: Exp, code: Code): Boolean =
+      val value = Evaluator.eval(exp, Map())
       if verbose then println(s"==> $value")
       val value2 = VM.execute(code)
       if verbose then println(s"VM> $value2")
