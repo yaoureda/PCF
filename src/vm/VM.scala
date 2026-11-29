@@ -6,9 +6,10 @@ import Ins.*
 
 type Code = List[Ins]
 enum Ins:
-  case Push, Add, Sub, Mul, Div
+  case Push, Add, Sub, Mul, Div, Extend, Pushenv, Popenv
   case Ldi(n: Int)
   case Test(c1: Code, c2: Code)
+  case Search(n: Int)
 
 enum Value:
   case IntVal(n: Int)
@@ -31,6 +32,10 @@ object VM:
     case (IntVal(n), IntVal(m)::s, _, Div::c) => execute(IntVal(m/n), s, e, c)
     case (IntVal(0), _, _, Test(i, _)::c) => execute(a, s, e, i:::c)
     case (_, _, _, Test(_, j)::c) => execute(a, s, e, j:::c)
+    case (_, _, _, Extend::c) => execute(a, s, a::e, c)
+    case (_, _ , _, Search(n)::c) => execute(e(n), s, e, c)
+    case (_, _ , _, Pushenv::c) => execute(a, e::s, e, c)
+    case (_, (e2:Env)::s, _, Popenv::c) => execute(a, s, e2, c)
     case state => throw Exception(s"unexpected VM state $state")
 
 @main

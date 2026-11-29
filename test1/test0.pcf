@@ -1,1 +1,1 @@
-ifz (6 - 5) then 10 else 20
+let cond = ifz 4 - 2 then 3 - 2 * 2 else 1 in 2 / cond

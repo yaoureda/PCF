@@ -1,13 +1,13 @@
 package gen
 
-import ast.Exp
+import ast.AExp
 import ast.Op.*
-import Exp.*
+import AExp.*
 import vm.Code
 import vm.Ins.*
 
 object Generator:
-  def gen(exp: Exp): Code = exp match
+  def gen(exp: AExp): Code = exp match
     case Number(n) => List(Ldi(n))
     case BinaryExp(op, e1, e2) =>
       val c1  = gen(e1)
@@ -23,4 +23,9 @@ object Generator:
       val c1 = gen(e1)
       val c2 = gen(e2)
       ct ::: List(Test(c1, c2))
+    case Var(x, idx) => List(Search(idx))
+    case Let(x, e1, e2) =>
+      val c1  = gen(e1)
+      val c2 = gen(e2)
+      Pushenv :: c1 ::: Extend :: c2 ::: List(Popenv)
     case _ => ???

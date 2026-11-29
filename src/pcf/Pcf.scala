@@ -34,7 +34,8 @@ object Pcf:
 
   def compile(verbose: Boolean, in: InputStream): Unit =
     val (exp, _) = analyze(verbose, in)
-    val code = Generator.gen(exp)
+    val aexp = exp.annotate(List())
+    val code = Generator.gen(aexp)
     if verbose then println(s"Code: $code")
     if !check(verbose, exp, code) then throw Exception("Implementation Error")
 
